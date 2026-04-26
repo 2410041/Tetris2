@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tetris2</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="layout">
+      <section class="game-panel">
+        <canvas id="game" width="300" height="600" aria-label="Tetris board"></canvas>
+        <div id="overlay" class="overlay hidden"></div>
+      </section>
+
+      <aside class="side-panel">
+        <h1>Tetris2</h1>
+        <dl class="stats">
+          <div><dt>Score</dt><dd id="score">0</dd></div>
+          <div><dt>Lines</dt><dd id="lines">0</dd></div>
+          <div><dt>Level</dt><dd id="level">1</dd></div>
+        </dl>
+
+        <section class="next-piece">
+          <h2>Next</h2>
+          <canvas id="next" width="120" height="120" aria-label="Next piece"></canvas>
+        </section>
+
+        <div class="buttons">
+          <button id="pauseBtn" type="button">Pause</button>
+          <button id="restartBtn" type="button">Restart</button>
+          <button id="archBtn" type="button">Architecture</button>
+        </div>
+
+        <section class="help">
+          <h2>Controls</h2>
+          <p>Left / Right: Move</p>
+          <p>Down: Soft drop</p>
+          <p>Up or X: Rotate CW</p>
+          <p>Z: Rotate CCW</p>
+          <p>Space: Hard drop</p>
+          <p>P: Pause / Resume</p>
+        </section>
+      </aside>
+    </main>
+
+    <div id="archModal" class="modal hidden">
+      <div class="modal-content">
+        <button id="closeArchBtn" class="close-btn" type="button" aria-label="Close Architecture">&times;</button>
+        <h2>System Architecture</h2>
+        <div class="mermaid">
+graph TD
+    subgraph UI [User Interface]
+        MainCanvas[Game Board Canvas]
+        NextCanvas[Next Piece Canvas]
+        Stats[Stats Display]
+        Buttons[Control Buttons]
+    end
+
+    subgraph State [Game State]
+        Board[Board Array]
+        Active[Active Piece]
+        Bag[7-Bag System]
+        Score[Score/Level/Lines]
+    end
+
+    subgraph Logic [Game Logic]
+        Loop[Game Loop]
+        Input[Input Handler]
+        Collide[Collision Detection]
+        Sweep[Line Clearing]
+        Spawn[Piece Spawning]
+    end
+
+    Loop -->|Updates| State
+    Loop -->|Triggers| Collide
+    Input -->|Triggers| Move[Movement/Rotation]
+    Move -->|Checks| Collide
+    Collide -->|Locks| Merge[Merge Piece]
+    Merge -->|Triggers| Sweep
+    Sweep -->|Triggers| Spawn
+    Spawn -->|Updates| State
+    State -->|Rendered by| UI
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+      window.mermaid = mermaid;
+    </script>
+    <script src="game.js"></script>
+  </body>
+</html>
